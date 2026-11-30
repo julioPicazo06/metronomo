@@ -24,6 +24,16 @@ struct TunerView: View {
 
             if modelView.status == .noMicrophone || modelView.status == .unavailable {
                 TunerMicPermissionView(modelView: modelView)
+            } else if modelView.needsMicrophonePermission {
+                Button(TunerCopy.Mic.enable) {
+                    modelView.enableMicrophone()
+                }
+                .font(.headline)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 14)
+                .background(Capsule().fill(AppTheme.accent))
+                .padding(.top, 8)
             } else if modelView.mode == .strings {
                 TunerStringsRow(modelView: modelView)
             } else {

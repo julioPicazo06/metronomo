@@ -20,6 +20,7 @@ enum TunerCopy {
         static let disabled = "Micrófono desactivado"
         static let inUse = "Micrófono en uso"
         static let hint = "Activa el micrófono para afinar."
+        static let enable = "Activar micrófono"
         static let openSettings = "Abrir Ajustes de iOS"
     }
 

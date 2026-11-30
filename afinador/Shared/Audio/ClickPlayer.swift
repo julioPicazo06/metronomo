@@ -41,10 +41,10 @@ final class ClickPlayer: ClickPlaying {
 // Mutable scheduling state is guarded by `lock` so start/update/stop and the detached loop share one writer protocol.
 
 private final class ClickEngine: @unchecked Sendable {
-    private let audioEngine = AVAudioEngine()
-    private let node = AVAudioPlayerNode()
+    private var audioEngine: AVAudioEngine?
+    private var node: AVAudioPlayerNode?
     private let lock = NSLock()
-    private let format: AVAudioFormat?
+    private var format: AVAudioFormat?
 
     private var isRunning = false
     private var schedulerTask: Task<Void, Never>?
@@ -56,15 +56,6 @@ private final class ClickEngine: @unchecked Sendable {
     private var sound: ClickSound = .click
     private var onBeat: ((Int, Bool) -> Void)?
 
-    init() {
-        audioEngine.attach(node)
-        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
-        self.format = format
-        if let format {
-            audioEngine.connect(node, to: audioEngine.mainMixerNode, format: format)
-        }
-    }
-
     func start(
         bpm: Int,
         beatsPerMeasure: Int,
@@ -73,7 +64,8 @@ private final class ClickEngine: @unchecked Sendable {
         onBeat: @escaping (Int, Bool) -> Void
     ) {
         stop()
-        guard format != nil else { return }
+        guard prepareAudio() else { return }
+        guard let audioEngine, let node else { return }
 
         lock.lock()
         self.bpm = Tempo.clamped(bpm)
@@ -119,10 +111,25 @@ private final class ClickEngine: @unchecked Sendable {
         lock.lock()
         isRunning = false
         lock.unlock()
-        node.stop()
-        if audioEngine.isRunning {
+        node?.stop()
+        if let audioEngine, audioEngine.isRunning {
             audioEngine.pause()
         }
+    }
+
+    @discardableResult
+    private func prepareAudio() -> Bool {
+        if audioEngine != nil, node != nil, format != nil { return true }
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)
+        guard let format else { return false }
+        let audioEngine = AVAudioEngine()
+        let node = AVAudioPlayerNode()
+        audioEngine.attach(node)
+        audioEngine.connect(node, to: audioEngine.mainMixerNode, format: format)
+        self.format = format
+        self.audioEngine = audioEngine
+        self.node = node
+        return true
     }
 
     private func scheduleLoop() {
@@ -193,7 +200,7 @@ private final class ClickEngine: @unchecked Sendable {
     }
 
     private func playClick(sound: ClickSound, isAccent: Bool) {
-        guard let buffer = Self.makeBuffer(sound: sound, isAccent: isAccent) else { return }
+        guard let node, let buffer = Self.makeBuffer(sound: sound, isAccent: isAccent) else { return }
         node.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
     }
 

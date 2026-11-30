@@ -42,7 +42,7 @@ final class PitchDetector: PitchDetecting {
 
 private final class PitchEngine: @unchecked Sendable {
     var onFrequency: ((Double) -> Void)?
-    private let engine = AVAudioEngine()
+    private var engine: AVAudioEngine?
     private var isRunning = false
     private let bufferSize: AVAudioFrameCount = 4096
 
@@ -52,6 +52,7 @@ private final class PitchEngine: @unchecked Sendable {
         try session.setCategory(.playAndRecord, mode: .measurement, options: [.defaultToSpeaker, .mixWithOthers])
         try session.setActive(true, options: .notifyOthersOnDeactivation)
 
+        let engine = AVAudioEngine()
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         input.removeTap(onBus: 0)
@@ -60,13 +61,15 @@ private final class PitchEngine: @unchecked Sendable {
         }
         engine.prepare()
         try engine.start()
+        self.engine = engine
         isRunning = true
     }
 
     func stop() {
         guard isRunning else { return }
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        engine?.inputNode.removeTap(onBus: 0)
+        engine?.stop()
+        engine = nil
         isRunning = false
     }
 

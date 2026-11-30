@@ -35,7 +35,7 @@
             parallelizable = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "548EF93F30A8E20300133D08"
+               BlueprintIdentifier = "548EF93C30A8E20300133D08"
                BuildableName = "afinadorTests.xctest"
                BlueprintName = "afinadorTests"
                ReferencedContainer = "container:afinador.xcodeproj">
@@ -46,7 +46,7 @@
             parallelizable = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "548EF94930A8E20300133D08"
+               BlueprintIdentifier = "548EF94630A8E20300133D08"
                BuildableName = "afinadorUITests.xctest"
                BlueprintName = "afinadorUITests"
                ReferencedContainer = "container:afinador.xcodeproj">
@@ -56,8 +56,8 @@
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      selectedDebuggerIdentifier = ""
+      selectedLauncherIdentifier = "Xcode.IDEFoundation.Launcher.PosixSpawn"
       launchStyle = "0"
       useCustomWorkingDirectory = "NO"
       ignoresPersistentStateOnLaunch = "NO"

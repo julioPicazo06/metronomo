@@ -24,6 +24,7 @@ final class TunerModelView {
     var lockedStringIndex: Int?
     var status: TunerStatus = .idle
     var reading: TuningReading?
+    var needsMicrophonePermission = false
     var sheets = Sheets()
 
     struct Sheets {
@@ -148,6 +149,14 @@ final class TunerModelView {
         opener.openAppSettings()
     }
 
+    func enableMicrophone() {
+        Task {
+            let current = await permission.requestAccess()
+            needsMicrophonePermission = false
+            apply(permission: current)
+        }
+    }
+
     // MARK: Pitch ingest
     // Called from PitchDetector.onFrequency (main actor). After idleResetInterval of silence,
     // status returns to idle but the rest note stays visible.
@@ -189,16 +198,21 @@ final class TunerModelView {
     }
 
     private func prepareMicrophone() async {
-        var current = permission.currentStatus()
+        let current = permission.currentStatus()
+        // Don't present the system alert during/over splash — wait for an explicit tap.
         if current == .undetermined {
-            current = await permission.requestAccess()
+            needsMicrophonePermission = true
+            status = .idle
+            return
         }
+        needsMicrophonePermission = false
         apply(permission: current)
     }
 
     private func apply(permission current: MicrophoneStatus) {
         switch current {
         case .granted:
+            needsMicrophonePermission = false
             if status == .noMicrophone || status == .unavailable {
                 status = .idle
             }
@@ -212,6 +226,7 @@ final class TunerModelView {
             status = .noMicrophone
             reading = nil
         case .undetermined:
+            needsMicrophonePermission = true
             status = .idle
         case .unavailable:
             detector.stop()

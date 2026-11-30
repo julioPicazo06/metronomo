@@ -4,8 +4,8 @@ import UIKit
 // UIImpactFeedbackGenerator. Gated by AppSettingsStore.hapticsEnabled in the ModelViews.
 
 final class HapticPlayer: HapticPlaying {
-    private let light = UIImpactFeedbackGenerator(style: .light)
-    private let medium = UIImpactFeedbackGenerator(style: .medium)
+    private lazy var light = UIImpactFeedbackGenerator(style: .light)
+    private lazy var medium = UIImpactFeedbackGenerator(style: .medium)
 
     func playInTune() {
         medium.impactOccurred()
